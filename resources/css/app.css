@@ -1,0 +1,55 @@
+@import 'tailwindcss';
+
+@source '../../vendor/laravel/framework/src/Illuminate/Pagination/resources/views/*.blade.php';
+@source '../../storage/framework/views/*.php';
+
+@theme {
+    --font-sans: 'Instrument Sans', ui-sans-serif, system-ui, sans-serif, 'Apple Color Emoji', 'Segoe UI Emoji',
+        'Segoe UI Symbol', 'Noto Color Emoji';
+
+    --color-brand-50: #f1efff;
+    --color-brand-100: #e5e0ff;
+    --color-brand-200: #cec6ff;
+    --color-brand-300: #ab9cff;
+    --color-brand-400: #8c78ff;
+    --color-brand-500: #6c47ff;
+    --color-brand-600: #5b3df5;
+    --color-brand-700: #4a2fd6;
+    --color-brand-800: #3d27ab;
+    --color-brand-900: #34248a;
+
+    --color-canvas: #eef0f5;
+    --color-ink: #272a30;
+    --color-ink-soft: #34373f;
+}
+
+@keyframes float-slow {
+    0%, 100% { transform: translate3d(0, 0, 0) scale(1); }
+    50% { transform: translate3d(0, -18px, 0) scale(1.04); }
+}
+
+@keyframes glow-pulse {
+    0%, 100% { opacity: 0.35; transform: scale(0.98); }
+    50% { opacity: 0.75; transform: scale(1.05); }
+}
+
+@keyframes shine {
+    0% { transform: translateX(-150%) skewX(-12deg); }
+    55%, 100% { transform: translateX(350%) skewX(-12deg); }
+}
+
+@layer utilities {
+    .animate-float-slow { animation: float-slow 9s ease-in-out infinite; }
+    .animate-float-slower { animation: float-slow 14s ease-in-out infinite; }
+    .animate-glow { animation: glow-pulse 4.5s ease-in-out infinite; }
+    .animate-shine { animation: shine 5s ease-in-out infinite; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .animate-float-slow,
+    .animate-float-slower,
+    .animate-glow,
+    .animate-shine {
+        animation: none;
+    }
+}

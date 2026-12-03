@@ -1,0 +1,143 @@
+<?php
+
+namespace Tests\Feature;
+
+use App\Enums\InvoiceStatus;
+use App\Enums\Team;
+use App\Models\FootballMatch;
+use App\Models\Invoice;
+use App\Models\User;
+use App\Services\MatchRegistrationService;
+use Illuminate\Foundation\Testing\RefreshDatabase;
+use Illuminate\Support\Facades\Hash;
+use Tests\TestCase;
+
+class AdminTest extends TestCase
+{
+    use RefreshDatabase;
+
+    public function test_guests_are_redirected_to_login(): void
+    {
+        $this->get(route('admin.dashboard'))->assertRedirect(route('admin.login'));
+        $this->get(route('admin.matches.index'))->assertRedirect(route('admin.login'));
+    }
+
+    public function test_admin_can_login_and_logout(): void
+    {
+        $user = User::factory()->create([
+            'email' => 'admin@partidas.test',
+            'password' => Hash::make('secret-password'),
+        ]);
+
+        $this->post(route('admin.login.store'), [
+            'email' => $user->email,
+            'password' => 'secret-password',
+        ])->assertRedirect(route('admin.dashboard'));
+
+        $this->assertAuthenticatedAs($user);
+
+        $this->post(route('admin.logout'))->assertRedirect(route('admin.login'));
+        $this->assertGuest();
+    }
+
+    public function test_admin_can_create_a_match_with_public_identifier(): void
+    {
+        $this->actingAs(User::factory()->create());
+        $previous = FootballMatch::factory()->create(['is_current' => true]);
+
+        $response = $this->post(route('admin.matches.store'), [
+            'home_team' => 'Grêmio',
+            'away_team' => 'Internacional',
+            'starts_at' => now()->addWeek()->format('Y-m-d\TH:i'),
+            'location' => 'Estádio da Arena',
+            'registration_fee' => 40,
+            'is_open' => '1',
+        ]);
+
+        $match = FootballMatch::where('home_team', 'Grêmio')->firstOrFail();
+
+        $response->assertRedirect(route('admin.matches.show', $match));
+
+        $this->assertSame('Grêmio', $match->home_team);
+        $this->assertNotEmpty($match->public_id);
+        $this->assertTrue($match->is_open);
+        $this->assertTrue($match->is_current);
+        $this->assertFalse($previous->fresh()->is_current);
+    }
+
+    public function test_admin_can_publish_an_existing_match_as_current(): void
+    {
+        $this->actingAs(User::factory()->create());
+        $current = FootballMatch::factory()->create(['is_current' => true]);
+        $other = FootballMatch::factory()->create(['is_current' => false]);
+
+        $this->patch(route('admin.matches.current', $other))->assertRedirect();
+
+        $this->assertTrue($other->fresh()->is_current);
+        $this->assertFalse($current->fresh()->is_current);
+    }
+
+    public function test_admin_can_toggle_registrations(): void
+    {
+        $this->actingAs(User::factory()->create());
+        $match = FootballMatch::factory()->create(['is_open' => true]);
+
+        $this->patch(route('admin.matches.toggle', $match))->assertRedirect();
+
+        $this->assertFalse($match->fresh()->is_open);
+    }
+
+    public function test_changing_team_does_not_change_the_invoice(): void
+    {
+        $this->actingAs(User::factory()->create());
+        $match = FootballMatch::factory()->create(['registration_fee' => 15]);
+        $registration = app(MatchRegistrationService::class)->register($match, [
+            'name' => 'Bruno Lima',
+            'team' => Team::Home,
+        ]);
+
+        $invoiceBefore = Invoice::where('registration_id', $registration->id)->firstOrFail();
+
+        $this->patch(route('admin.registrations.update', $registration), [
+            'team' => Team::Away->value,
+        ])->assertRedirect();
+
+        $this->assertSame(Team::Away, $registration->fresh()->team);
+
+        $invoiceAfter = Invoice::where('registration_id', $registration->id)->firstOrFail();
+        $this->assertSame($invoiceBefore->amount, $invoiceAfter->amount);
+        $this->assertSame($invoiceBefore->status, $invoiceAfter->status);
+    }
+
+    public function test_admin_can_update_invoice_status(): void
+    {
+        $this->actingAs(User::factory()->create());
+        $match = FootballMatch::factory()->create();
+        $registration = app(MatchRegistrationService::class)->register($match, [
+            'name' => 'Diego Alves',
+            'team' => Team::Away,
+        ]);
+
+        $invoice = Invoice::where('registration_id', $registration->id)->firstOrFail();
+
+        $this->patch(route('admin.invoices.update', $invoice), [
+            'status' => InvoiceStatus::Paid->value,
+        ])->assertRedirect();
+
+        $this->assertSame(InvoiceStatus::Paid, $invoice->fresh()->status);
+    }
+
+    public function test_admin_can_view_registrations_of_a_match(): void
+    {
+        $this->actingAs(User::factory()->create());
+        $match = FootballMatch::factory()->create();
+        app(MatchRegistrationService::class)->register($match, [
+            'name' => 'Pedro Henrique',
+            'team' => Team::Home,
+        ]);
+
+        $this->get(route('admin.matches.show', $match))
+            ->assertOk()
+            ->assertSee('Pedro Henrique');
+    }
+}
