@@ -49,6 +49,13 @@
             </div>
         </div>
 
+        <div class="border-t border-slate-100 px-4 py-3">
+            <p class="flex items-start gap-1.5 text-[11px] leading-relaxed text-slate-500">
+                <svg viewBox="0 0 24 24" fill="none" class="mt-px size-3.5 shrink-0 text-green-600" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><path d="M12 11v5M12 8v.5"/></svg>
+                <span>O valor que sobrar será usado para consumo e confraternização no local.</span>
+            </p>
+        </div>
+
         @if ($match->is_open)
             <div class="border-t border-slate-100 px-4 py-5 text-center sm:py-6">
                 <p class="text-xs font-medium text-slate-500">Leva menos de 1 minuto para se inscrever</p>
