@@ -11,6 +11,8 @@ class PaymentSetting extends Model
         'public_key',
         'webhook_secret',
         'account_email',
+        'last_error',
+        'last_error_at',
         'is_active',
         'last_verified_at',
     ];
@@ -23,6 +25,7 @@ class PaymentSetting extends Model
             'webhook_secret' => 'encrypted',
             'is_active' => 'boolean',
             'last_verified_at' => 'datetime',
+            'last_error_at' => 'datetime',
         ];
     }
 

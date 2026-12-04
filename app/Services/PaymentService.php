@@ -153,15 +153,23 @@ class PaymentService
                 ->withHeaders(['X-Idempotency-Key' => 'invoice-'.$invoice->id.'-'.now()->timestamp])
                 ->post('https://api.mercadopago.com/v1/payments', $payload);
         } catch (ConnectionException) {
+            $this->recordPaymentError($setting, 'Não foi possível conectar ao Mercado Pago (timeout ou conexão).');
+
             throw new PaymentException('Não foi possível conectar ao Mercado Pago agora.');
         }
 
         if ($response->failed()) {
+            $errorDetail = $response->json('message')
+                ?? $response->json('cause.0.description')
+                ?? Str::limit($response->body(), 500);
+
             Log::warning('Mercado Pago payment creation failed.', [
                 'invoice_id' => $invoice->id,
                 'status' => $response->status(),
                 'body' => $response->json() ?? $response->body(),
             ]);
+
+            $this->recordPaymentError($setting, 'HTTP '.$response->status().': '.$errorDetail);
 
             throw new PaymentException(
                 $response->status() === 401 || $response->status() === 403
@@ -169,6 +177,8 @@ class PaymentService
                     : 'O Mercado Pago não conseguiu gerar o PIX agora. Tente novamente.',
             );
         }
+
+        $setting->forceFill(['last_error' => null, 'last_error_at' => null])->save();
 
         $data = $response->json();
         $paymentId = $data['id'] ?? null;
@@ -395,6 +405,14 @@ class PaymentService
         $expected = hash_hmac('sha256', $manifest, $secret);
 
         return hash_equals($expected, $hash);
+    }
+
+    private function recordPaymentError(PaymentSetting $setting, string $message): void
+    {
+        $setting->forceFill([
+            'last_error' => Str::limit($message, 1000),
+            'last_error_at' => now(),
+        ])->save();
     }
 
     private function payerEmail(Invoice $invoice): string

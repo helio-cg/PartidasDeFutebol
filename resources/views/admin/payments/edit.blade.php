@@ -28,6 +28,30 @@
         </div>
     @endif
 
+    @if ($setting->last_error)
+        <div class="mt-6 rounded-2xl border border-rose-200 bg-rose-50 p-4 shadow-sm sm:p-5">
+            <div class="flex items-start gap-3">
+                <span class="flex size-9 shrink-0 items-center justify-center rounded-full bg-rose-600 text-white">
+                    <svg viewBox="0 0 24 24" fill="none" class="size-4" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 8v5M12 16.5v.5"/><circle cx="12" cy="12" r="9"/></svg>
+                </span>
+                <div class="min-w-0">
+                    <h2 class="text-sm font-semibold text-rose-900">Último erro do Mercado Pago</h2>
+                    <p class="mt-1 break-words text-xs text-rose-800">{{ $setting->last_error }}</p>
+                    @if ($setting->last_error_at)
+                        <p class="mt-1 text-[11px] text-rose-500">{{ $setting->last_error_at->translatedFormat('d/m/Y \à\s H:i') }}</p>
+                    @endif
+                    @if (str_contains(strtolower($setting->last_error), 'live credentials'))
+                        <p class="mt-2 rounded-lg bg-white/60 px-3 py-2 text-xs text-rose-700">
+                            Isso normalmente indica credencial de teste/produção incompatível ou credenciais de produção não ativadas.
+                            Confira em <strong>Mercado Pago → Suas integrações → Credenciais de produção</strong> e use o Access Token de produção da aplicação correta.
+                            Para testes locais, use credenciais de teste e um usuário de teste.
+                        </p>
+                    @endif
+                </div>
+            </div>
+        </div>
+    @endif
+
     <div class="mt-6 grid gap-6 lg:grid-cols-3">
         <div class="lg:col-span-2">
             <form method="POST" action="{{ route('admin.payments.update') }}" class="rounded-2xl bg-white p-6 shadow-sm sm:p-7">
@@ -115,9 +139,9 @@
                     </button>
                     <button type="submit" formaction="{{ route('admin.payments.test') }}" class="inline-flex items-center gap-2 rounded-xl border border-brand-200 bg-brand-50 px-4 py-2.5 text-sm font-semibold text-brand-700 transition hover:bg-brand-100">
                         <svg viewBox="0 0 24 24" fill="none" class="size-4" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M13 3 4 14h7l-1 7 9-11h-7l1-7Z"/></svg>
-                        Testar credenciais
+                        Testar e salvar
                     </button>
-                    <p class="text-xs text-slate-400">O teste valida o token informado acima ou o token já salvo.</p>
+                    <p class="text-xs text-slate-400">O teste valida a conta, o acesso à API de pagamentos e salva as credenciais se estiver tudo certo.</p>
                 </div>
             </form>
         </div>
@@ -139,6 +163,12 @@
                         </span>
                     @endif
                 </div>
+
+                @if (app()->isProduction() && $setting->environment() === 'Teste')
+                    <p class="mt-3 rounded-lg bg-amber-50 px-3 py-2 text-xs text-amber-800">
+                        Atenção: você está em produção usando credenciais de teste.
+                    </p>
+                @endif
 
                 <dl class="mt-4 space-y-3 text-xs">
                     <div>

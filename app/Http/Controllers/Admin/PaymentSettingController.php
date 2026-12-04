@@ -53,11 +53,16 @@ class PaymentSettingController extends Controller
     {
         $request->validate([
             'access_token' => ['nullable', 'string', 'max:512'],
+            'public_key' => ['nullable', 'string', 'max:512'],
+            'webhook_secret' => ['nullable', 'string', 'max:512'],
+            'is_active' => ['sometimes', 'boolean'],
         ]);
 
         $setting = PaymentSetting::current();
-        $token = trim((string) $request->input('access_token')) ?: $setting->access_token;
-        $publicKey = trim((string) $request->input('public_key')) ?: $setting->public_key;
+        $tokenInput = trim((string) $request->input('access_token'));
+        $publicKeyInput = trim((string) $request->input('public_key'));
+        $token = $tokenInput ?: $setting->access_token;
+        $publicKey = $publicKeyInput ?: $setting->public_key;
 
         if (filled($token) && filled($publicKey) && $token === $publicKey) {
             return back()->withInput()->with('payment_test', [
@@ -74,10 +79,15 @@ class PaymentSettingController extends Controller
         }
 
         try {
-            $response = Http::withToken((string) $token)
+            $accountResponse = Http::withToken((string) $token)
                 ->acceptJson()
                 ->timeout(15)
                 ->get('https://api.mercadopago.com/users/me');
+
+            $paymentsResponse = Http::withToken((string) $token)
+                ->acceptJson()
+                ->timeout(15)
+                ->get('https://api.mercadopago.com/v1/payments/search', ['limit' => 1]);
         } catch (ConnectionException) {
             return back()->withInput()->with('payment_test', [
                 'ok' => false,
@@ -85,38 +95,72 @@ class PaymentSettingController extends Controller
             ]);
         }
 
-        if ($response->successful()) {
-            $accountEmail = $response->json('email');
-            $account = $accountEmail
-                ?? $response->json('nickname')
-                ?? $response->json('first_name')
-                ?? 'conta Mercado Pago';
-
-            if ($token === $setting->access_token) {
-                $attributes = ['last_verified_at' => now()];
-
-                if (filled($accountEmail) && filter_var($accountEmail, FILTER_VALIDATE_EMAIL)) {
-                    $attributes['account_email'] = $accountEmail;
-                }
-
-                $setting->forceFill($attributes)->save();
-            }
+        if ($accountResponse->failed()) {
+            $message = match ($accountResponse->status()) {
+                401 => 'Access Token inválido ou expirado. Confira e tente novamente.',
+                403 => 'A credencial foi reconhecida, mas não tem permissão para acessar a conta.',
+                default => 'O Mercado Pago recusou a conta (HTTP '.$accountResponse->status().').',
+            };
 
             return back()->withInput()->with('payment_test', [
-                'ok' => true,
-                'message' => 'Credenciais válidas. Conta conectada: '.$account.'.',
+                'ok' => false,
+                'message' => $message,
             ]);
         }
 
-        $message = match ($response->status()) {
-            401 => 'Access Token inválido ou expirado. Confira e tente novamente.',
-            403 => 'A credencial foi reconhecida, mas não tem permissão. Verifique se você colou o Access Token (e não a Public Key) e se a aplicação tem acesso à API de pagamentos.',
-            default => 'O Mercado Pago recusou as credenciais (HTTP '.$response->status().').',
-        };
+        if ($paymentsResponse->failed()) {
+            $detail = $paymentsResponse->json('message')
+                ?? $paymentsResponse->json('cause.0.description')
+                ?? 'HTTP '.$paymentsResponse->status();
+
+            $message = match ($paymentsResponse->status()) {
+                401 => 'A credencial acessa a conta, mas não foi autorizada a usar a API de pagamentos: '.$detail
+                    .' Verifique se o Access Token é o de produção da aplicação correta e se as credenciais de produção estão ativadas no Mercado Pago.',
+                403 => 'A credencial acessa a conta, mas não tem permissão para a API de pagamentos: '.$detail,
+                default => 'A API de pagamentos do Mercado Pago retornou HTTP '.$paymentsResponse->status().': '.$detail,
+            };
+
+            return back()->withInput()->with('payment_test', [
+                'ok' => false,
+                'message' => $message,
+            ]);
+        }
+
+        $accountEmail = $accountResponse->json('email');
+        $account = $accountEmail
+            ?? $accountResponse->json('nickname')
+            ?? $accountResponse->json('first_name')
+            ?? 'conta Mercado Pago';
+
+        $attributes = [
+            'is_active' => $request->boolean('is_active'),
+            'last_verified_at' => now(),
+            'last_error' => null,
+            'last_error_at' => null,
+        ];
+
+        if (filled($tokenInput)) {
+            $attributes['access_token'] = $tokenInput;
+        }
+
+        if (filled($publicKeyInput)) {
+            $attributes['public_key'] = $publicKeyInput;
+        }
+
+        $webhookSecret = trim((string) $request->input('webhook_secret'));
+        if (filled($webhookSecret)) {
+            $attributes['webhook_secret'] = $webhookSecret;
+        }
+
+        if (filled($accountEmail) && filter_var($accountEmail, FILTER_VALIDATE_EMAIL)) {
+            $attributes['account_email'] = $accountEmail;
+        }
+
+        $setting->forceFill($attributes)->save();
 
         return back()->withInput()->with('payment_test', [
-            'ok' => false,
-            'message' => $message,
+            'ok' => true,
+            'message' => 'Credenciais válidas, com acesso à API de pagamentos, e salvas. Conta conectada: '.$account.'.',
         ]);
     }
 }
