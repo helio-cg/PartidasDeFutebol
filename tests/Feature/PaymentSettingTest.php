@@ -24,7 +24,7 @@ class PaymentSettingTest extends TestCase
             ->get(route('admin.payments.edit'))
             ->assertOk()
             ->assertSee('Mercado Pago')
-            ->assertSee('Testar credenciais')
+            ->assertSee('Testar e salvar')
             ->assertSee(route('webhooks.mercadopago'));
     }
 
@@ -87,8 +87,58 @@ class PaymentSettingTest extends TestCase
         $this->assertTrue($result['ok']);
         $this->assertStringContainsString('conta@teste.com', $result['message']);
 
+        $setting = PaymentSetting::current();
+        $this->assertSame('TEST-valid-token', $setting->access_token);
+        $this->assertSame('conta@teste.com', $setting->account_email);
+        $this->assertNotNull($setting->last_verified_at);
+
         Http::assertSent(fn ($request) => str_contains($request->url(), '/users/me')
             && $request->hasHeader('Authorization', 'Bearer TEST-valid-token'));
+    }
+
+    public function test_mercadopago_diagnose_command_runs(): void
+    {
+        PaymentSetting::current()->forceFill([
+            'access_token' => 'TEST-diagnose-token',
+            'is_active' => true,
+        ])->save();
+
+        Http::fake([
+            'api.mercadopago.com/*' => Http::response(['email' => 'conta@teste.com'], 200),
+        ]);
+
+        $this->artisan('mercadopago:diagnose')->assertExitCode(0);
+    }
+
+    public function test_account_access_without_payments_permission_returns_error(): void
+    {
+        Http::fake([
+            'api.mercadopago.com/users/me' => Http::response(['email' => 'conta@teste.com'], 200),
+            'api.mercadopago.com/v1/payments/search*' => Http::response([
+                'message' => 'Unauthorized use of live credentials',
+                'error' => 'unauthorized',
+                'status' => 401,
+                'cause' => [
+                    ['code' => 7, 'description' => 'Unauthorized use of live credentials'],
+                ],
+            ], 401),
+        ]);
+
+        $this->actingAs(User::factory()->create());
+
+        $this->post(route('admin.payments.test'), [
+            'access_token' => 'TEST-live-credential-rejected',
+        ])->assertRedirect();
+
+        $result = session('payment_test');
+
+        $this->assertFalse($result['ok']);
+        $this->assertStringContainsString('pagamentos', $result['message']);
+        $this->assertStringContainsString('live credentials', $result['message']);
+
+        $setting = PaymentSetting::current();
+        $this->assertNull($setting->access_token);
+        $this->assertNull($setting->last_verified_at);
     }
 
     public function test_invalid_credentials_return_error(): void

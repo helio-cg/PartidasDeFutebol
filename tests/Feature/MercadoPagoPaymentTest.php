@@ -17,6 +17,31 @@ class MercadoPagoPaymentTest extends TestCase
 {
     use RefreshDatabase;
 
+    public function test_payment_creation_error_is_stored_for_the_admin(): void
+    {
+        $this->configureMercadoPago();
+        $invoice = $this->makeInvoice('Jogador Erro Credencial', 25);
+
+        Http::fake([
+            'api.mercadopago.com/v1/payments' => Http::response([
+                'message' => 'Unauthorized use of live credentials',
+                'error' => 'unauthorized',
+                'status' => 401,
+                'cause' => [
+                    ['code' => 7, 'description' => 'Unauthorized use of live credentials'],
+                ],
+            ], 401),
+        ]);
+
+        $this->postJson(route('public.invoices.pix', [$invoice->match->public_id, $invoice->id]))
+            ->assertStatus(422);
+
+        $setting = PaymentSetting::current();
+
+        $this->assertStringContainsString('Unauthorized use of live credentials', $setting->last_error);
+        $this->assertNotNull($setting->last_error_at);
+    }
+
     public function test_public_pix_endpoint_falls_back_to_manual_pix(): void
     {
         config([

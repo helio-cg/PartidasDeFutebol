@@ -205,7 +205,7 @@
                     <li class="flex gap-2"><span class="font-bold text-brand-300">1.</span> Entre no painel do Mercado Pago.</li>
                     <li class="flex gap-2"><span class="font-bold text-brand-300">2.</span> Abra <strong>Suas integrações</strong> e depois <strong>Credenciais</strong>.</li>
                     <li class="flex gap-2"><span class="font-bold text-brand-300">3.</span> Copie o <strong>Access Token</strong> e a <strong>Public Key</strong>.</li>
-                    <li class="flex gap-2"><span class="font-bold text-brand-300">4.</span> Cole aqui e clique em <strong>Testar credenciais</strong>.</li>
+                    <li class="flex gap-2"><span class="font-bold text-brand-300">4.</span> Cole aqui e clique em <strong>Testar e salvar</strong>.</li>
                 </ol>
                 <p class="mt-4 border-t border-white/10 pt-3 text-[11px] text-slate-400">
                     As chaves ficam criptografadas no banco de dados e não aparecem para os jogadores.
