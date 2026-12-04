@@ -18,7 +18,7 @@ set -euo pipefail
 SCRIPT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
 APP_DIR="${APP_DIR:-$(cd "${SCRIPT_DIR}/../.." && pwd)}"
 PHP_BIN="${PHP_BIN:-php}"
-APP_USER="${APP_USER:-www-data}"
+APP_USER="${APP_USER:-stmip-jogo}"
 QUEUES="${QUEUES:-default}"
 WORKERS="${WORKERS:-2}"
 SUPERVISOR_CONF_DIR="${SUPERVISOR_CONF_DIR:-/etc/supervisor/conf.d}"
