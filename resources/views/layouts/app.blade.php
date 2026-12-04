@@ -14,7 +14,7 @@
         <div class="absolute bottom-0 left-1/3 size-72 rounded-full bg-green-300/20 blur-3xl animate-float-slow"></div>
     </div>
 
-    <main class="relative z-10 mx-auto w-full max-w-5xl px-4 py-8 sm:px-6 sm:py-12">
+    <main class="relative z-10 mx-auto w-full max-w-lg px-4 py-6 sm:py-8">
         @include('partials.flash')
         @yield('content')
     </main>
