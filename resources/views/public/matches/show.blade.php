@@ -46,14 +46,6 @@
                 <p class="mt-0.5 line-clamp-2 text-xs font-medium leading-snug text-slate-800 sm:text-sm"
                     title="{{ $match->location }}">{{ $match->location }}</p>
             </div>
-            <div class="col-span-2 border-t border-slate-100 px-4 py-3">
-                <p class="flex items-center gap-1.5 text-[10px] font-semibold uppercase tracking-wide text-green-700">
-                    <svg viewBox="0 0 24 24" fill="none" class="size-3.5 text-green-600" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="3.5"/><path d="M22 21v-2a4 4 0 0 0-3-3.87M16 3.13a4 4 0 0 1 0 7.75"/></svg>
-                    Jogadores
-                </p>
-                <p class="mt-0.5 text-xs font-medium text-slate-800 sm:text-sm">
-                    {{ $homePlayers->count() + $awayPlayers->count() }} inscritos</p>
-            </div>
         </div>
 
         @if ($match->is_open)
@@ -154,7 +146,7 @@
                     aria-selected="{{ $active ? 'true' : 'false' }}" aria-controls="team-panel-{{ $group['key'] }}"
                     data-team-tab="{{ $group['key'] }}"
                     class="border-b-2 px-2 py-3.5 text-center transition-all duration-300 hover:-translate-y-0.5 focus:outline-none focus:ring-2 focus:ring-inset focus:ring-yellow-400/50 {{ $active ? 'border-yellow-400 bg-zinc-900 text-yellow-300' : 'border-transparent bg-zinc-50 text-zinc-600 hover:bg-white hover:text-zinc-900' }}">
-                    <span class="line-clamp-2 block w-full text-sm font-black leading-tight tracking-tight sm:text-base"
+                    <span class="line-clamp-2 block w-full break-words text-[11px] font-black leading-tight tracking-tight sm:text-base"
                         title="{{ $group['team'] }}">{{ $group['team'] }}</span>
                 </button>
             @endforeach
