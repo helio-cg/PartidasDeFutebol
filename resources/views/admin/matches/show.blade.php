@@ -51,10 +51,14 @@
             </div>
         </div>
 
-        <div class="mt-6 grid gap-4 sm:grid-cols-3">
+        <div class="mt-6 grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
             <div class="rounded-xl bg-slate-50 px-4 py-3">
                 <p class="text-xs font-semibold uppercase tracking-wide text-slate-400">Valor da inscrição</p>
                 <p class="mt-1 text-lg font-semibold text-slate-900"><x-money :value="$match->registration_fee" /></p>
+            </div>
+            <div class="rounded-xl bg-emerald-50 px-4 py-3">
+                <p class="text-xs font-semibold uppercase tracking-wide text-emerald-600">Total arrecadado</p>
+                <p class="mt-1 text-lg font-semibold text-emerald-700"><x-money :value="$paidTotal" /></p>
             </div>
             <div class="rounded-xl bg-slate-50 px-4 py-3">
                 <p class="text-xs font-semibold uppercase tracking-wide text-slate-400">Time da casa</p>

@@ -2,6 +2,7 @@
 
 namespace App\Http\Controllers\Admin;
 
+use App\Enums\InvoiceStatus;
 use App\Enums\Team;
 use App\Http\Controllers\Controller;
 use App\Http\Requests\MatchRequest;
@@ -58,6 +59,7 @@ class MatchController extends Controller
             'match' => $footballMatch,
             'homeRegistrations' => $footballMatch->registrations->where('team', Team::Home),
             'awayRegistrations' => $footballMatch->registrations->where('team', Team::Away),
+            'paidTotal' => $footballMatch->invoices()->where('status', InvoiceStatus::Paid)->sum('amount'),
         ]);
     }
 

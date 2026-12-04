@@ -15,6 +15,7 @@ class DashboardController extends Controller
     public function index(): View
     {
         $pendingInvoices = Invoice::query()->where('status', InvoiceStatus::Pending);
+        $paidInvoices = Invoice::query()->where('status', InvoiceStatus::Paid);
 
         return view('admin.dashboard', [
             'matchesCount' => FootballMatch::count(),
@@ -23,6 +24,8 @@ class DashboardController extends Controller
             'registrationsCount' => Registration::count(),
             'pendingInvoicesCount' => (clone $pendingInvoices)->count(),
             'pendingInvoicesTotal' => (clone $pendingInvoices)->sum('amount'),
+            'paidInvoicesCount' => (clone $paidInvoices)->count(),
+            'paidInvoicesTotal' => (clone $paidInvoices)->sum('amount'),
             'latestMatches' => FootballMatch::query()
                 ->withCount('registrations')
                 ->latest('starts_at')

@@ -8,9 +8,15 @@
             <h1 class="text-2xl font-bold text-slate-900">Invoices</h1>
             <p class="mt-1 text-sm text-slate-500">Cada jogador inscrito possui uma invoice individual.</p>
         </div>
-        <div class="rounded-2xl bg-brand-600 px-4 py-2.5 text-white shadow-sm shadow-brand-600/20">
-            <p class="text-[10px] font-semibold uppercase tracking-wide text-brand-100">Pendentes</p>
-            <p class="text-lg font-bold tracking-tight"><x-money :value="$pendingTotal" /></p>
+        <div class="flex flex-wrap items-stretch gap-2">
+            <div class="rounded-2xl bg-emerald-600 px-4 py-2.5 text-white shadow-sm shadow-emerald-600/20">
+                <p class="text-[10px] font-semibold uppercase tracking-wide text-emerald-100">Arrecadado</p>
+                <p class="text-lg font-bold tracking-tight"><x-money :value="$paidTotal" /></p>
+            </div>
+            <div class="rounded-2xl bg-brand-600 px-4 py-2.5 text-white shadow-sm shadow-brand-600/20">
+                <p class="text-[10px] font-semibold uppercase tracking-wide text-brand-100">Pendentes</p>
+                <p class="text-lg font-bold tracking-tight"><x-money :value="$pendingTotal" /></p>
+            </div>
         </div>
     </div>
 

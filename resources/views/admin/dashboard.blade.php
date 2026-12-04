@@ -16,7 +16,7 @@
         </a>
     </div>
 
-    <div class="mt-6 grid gap-4 sm:grid-cols-3">
+    <div class="mt-6 grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
         <div class="rounded-2xl bg-white p-5 shadow-sm transition hover:-translate-y-0.5 hover:shadow-md">
             <div class="flex items-center justify-between">
                 <p class="text-xs font-medium text-slate-500">Partidas</p>
@@ -26,6 +26,19 @@
             </div>
             <p class="mt-2 text-3xl font-bold tracking-tight text-slate-900">{{ $matchesCount }}</p>
             <p class="mt-1 text-xs text-slate-400">{{ $openMatchesCount }} com inscrições abertas</p>
+        </div>
+
+        <div class="relative overflow-hidden rounded-2xl bg-emerald-600 p-5 text-white shadow-lg shadow-emerald-600/20 transition hover:-translate-y-0.5">
+            <span aria-hidden="true" class="pointer-events-none absolute -right-8 -top-8 size-28 rounded-full bg-white/10 blur-2xl"></span>
+            <div class="relative flex items-start justify-between gap-2">
+                <p class="flex items-center gap-1.5 text-xs font-medium text-emerald-100">
+                    <svg viewBox="0 0 24 24" fill="none" class="size-4" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 2v20M17 5H9.5a3.5 3.5 0 0 0 0 7h5a3.5 3.5 0 0 1 0 7H6"/></svg>
+                    Total arrecadado
+                </p>
+                <span class="rounded-full bg-white/15 px-2 py-0.5 text-[10px] font-semibold ring-1 ring-white/20">{{ $paidInvoicesCount }} paga(s)</span>
+            </div>
+            <p class="relative mt-2 text-3xl font-bold tracking-tight"><x-money :value="$paidInvoicesTotal" /></p>
+            <p class="relative mt-1 text-xs text-emerald-100">invoices pagas</p>
         </div>
 
         <div class="relative overflow-hidden rounded-2xl bg-brand-600 p-5 text-white shadow-lg shadow-brand-600/20 transition hover:-translate-y-0.5">

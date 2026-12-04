@@ -30,6 +30,7 @@ class InvoiceController extends Controller
             'filterStatus' => $request->string('status')->toString() ?: null,
             'filterMatchId' => $request->integer('match_id') ?: null,
             'pendingTotal' => Invoice::where('status', InvoiceStatus::Pending)->sum('amount'),
+            'paidTotal' => Invoice::where('status', InvoiceStatus::Paid)->sum('amount'),
         ]);
     }
 
