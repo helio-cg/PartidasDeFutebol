@@ -16,15 +16,16 @@
                 </span>
                 <div class="text-right">
                     <p class="text-[10px] font-semibold uppercase tracking-wide text-yellow-200">Valor da inscrição</p>
-                    <p class="text-3xl font-bold tracking-tight text-yellow-300 sm:text-4xl"><x-money :value="$match->registration_fee" /></p>
+                    <p class="text-lg font-bold leading-tight tracking-tight text-yellow-300 sm:text-2xl"><x-money :value="$match->registration_fee" /></p>
+                    <p class="mt-0.5 text-[10px] font-medium text-white/80">Arrecadado: <x-money :value="$paidTotal" /></p>
                 </div>
             </div>
 
             <div class="mt-5 flex items-center justify-center gap-3 text-center">
-                <h1 class="min-w-0 truncate text-xl font-bold sm:text-3xl">{{ $match->home_team }}</h1>
+                <h1 class="min-w-0 break-words text-sm font-bold leading-tight sm:text-3xl">{{ $match->home_team }}</h1>
                 <span
                     class="shrink-0 rounded bg-yellow-300 px-2 py-0.5 text-[10px] font-bold uppercase tracking-widest text-zinc-900">vs</span>
-                <h1 class="min-w-0 truncate text-xl font-bold sm:text-3xl">{{ $match->away_team }}</h1>
+                <h1 class="min-w-0 break-words text-sm font-bold leading-tight sm:text-3xl">{{ $match->away_team }}</h1>
             </div>
             </div>
         </div>

@@ -2,6 +2,7 @@
 
 namespace App\Http\Controllers;
 
+use App\Enums\InvoiceStatus;
 use App\Enums\Team;
 use App\Http\Requests\PublicRegistrationRequest;
 use App\Models\FootballMatch;
@@ -43,6 +44,7 @@ class PublicMatchController extends Controller
             'homePlayers' => $registrations->where('team', Team::Home),
             'awayPlayers' => $registrations->where('team', Team::Away),
             'paymentsAvailable' => $payments->available(),
+            'paidTotal' => $partida->invoices()->where('status', InvoiceStatus::Paid)->sum('amount'),
         ]);
     }
 
