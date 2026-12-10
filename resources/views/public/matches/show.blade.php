@@ -179,19 +179,30 @@
                     <ul class="divide-y divide-slate-100">
                         @foreach ($group['players'] as $registration)
                             @php($invoice = $registration->invoice)
-                            <li class="flex items-center justify-between gap-2 px-3 py-2 transition hover:bg-green-50/40">
+                            @php($withdrawn = $registration->status === \App\Enums\RegistrationStatus::Withdrawn)
+                            <li class="flex items-center justify-between gap-2 px-3 py-2 transition hover:bg-green-50/40 {{ $withdrawn ? 'opacity-70' : '' }}">
                                 <div class="flex min-w-0 items-center gap-2">
                                     <span class="flex size-6 shrink-0 items-center justify-center rounded bg-green-50 text-[10px] font-bold text-green-700">
                                         {{ mb_strtoupper(mb_substr($registration->player->name, 0, 1)) }}
                                     </span>
-                                    <span class="min-w-0 truncate text-xs font-medium text-slate-700 sm:text-sm"
+                                    <span class="min-w-0 truncate text-xs font-medium text-slate-700 sm:text-sm {{ $withdrawn ? 'line-through' : '' }}"
                                         title="{{ $registration->player->name }}">{{ $registration->player->name }}</span>
                                 </div>
 
-                                @if ($invoice && $invoice->status === \App\Enums\InvoiceStatus::Paid)
+                                @if ($withdrawn)
+                                    <span class="inline-flex shrink-0 items-center gap-1 rounded bg-rose-50 px-2 py-1 text-[10px] font-semibold uppercase tracking-wide text-rose-700">
+                                        <svg viewBox="0 0 24 24" fill="none" class="size-3" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M18 6 6 18M6 6l12 12"/></svg>
+                                        Desistente
+                                    </span>
+                                @elseif ($invoice && $invoice->status === \App\Enums\InvoiceStatus::Paid)
                                     <span class="inline-flex shrink-0 items-center gap-1 rounded bg-emerald-50 px-2 py-1 text-[10px] font-semibold uppercase tracking-wide text-emerald-700">
                                         <svg viewBox="0 0 24 24" fill="none" class="size-3" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M20 6 9 17l-5-5"/></svg>
                                         Pago
+                                    </span>
+                                @elseif ($invoice && $invoice->status === \App\Enums\InvoiceStatus::Refunded)
+                                    <span class="inline-flex shrink-0 items-center gap-1 rounded bg-sky-50 px-2 py-1 text-[10px] font-semibold uppercase tracking-wide text-sky-700">
+                                        <svg viewBox="0 0 24 24" fill="none" class="size-3" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 12a9 9 0 1 0 9-9"/><path d="M3 3v6h6"/></svg>
+                                        Reembolsado
                                     </span>
                                 @elseif ($invoice && $invoice->status === \App\Enums\InvoiceStatus::Pending && $paymentsAvailable)
                                     <button type="button" data-pix

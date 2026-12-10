@@ -43,8 +43,10 @@ class RegistrationController extends Controller
             $registration->player->update(['name' => $data['name']]);
         }
 
-        if (array_key_exists('team', $data)) {
-            $registration->update(['team' => $data['team']]);
+        $registrationData = array_intersect_key($data, array_flip(['team', 'status']));
+
+        if ($registrationData !== []) {
+            $registration->update($registrationData);
         }
 
         return back()->with('status', 'Dados do jogador atualizados.');

@@ -8,7 +8,12 @@
     <div class="mt-4 grid gap-6 lg:grid-cols-3">
         <div class="lg:col-span-2 space-y-6">
             <section class="rounded-2xl bg-white p-6 shadow-sm">
-                <h1 class="text-xl font-bold text-slate-900">{{ $registration->player->name }}</h1>
+                <div class="flex flex-wrap items-center gap-2">
+                    <h1 class="text-xl font-bold text-slate-900">{{ $registration->player->name }}</h1>
+                    <span class="inline-flex rounded-full px-2.5 py-0.5 text-xs font-semibold ring-1 {{ $registration->status->badgeClasses() }}">
+                        {{ $registration->status->label() }}
+                    </span>
+                </div>
                 <p class="mt-1 text-sm text-slate-500">Inscrito em {{ $registration->created_at->translatedFormat('d/m/Y \à\s H:i') }}</p>
 
                 <dl class="mt-5 grid gap-4 sm:grid-cols-2">
@@ -33,8 +38,8 @@
             </section>
 
             <section class="rounded-2xl bg-white p-6 shadow-sm">
-                <h2 class="font-semibold text-slate-900">Nome do jogador</h2>
-                <p class="mt-1 text-sm text-slate-500">Corrija o nome informado na inscrição, se necessário.</p>
+                <h2 class="font-semibold text-slate-900">Dados do jogador</h2>
+                <p class="mt-1 text-sm text-slate-500">Corrija o nome informado na inscrição ou marque o jogador como desistente.</p>
 
                 <form method="POST" action="{{ route('admin.registrations.update', $registration) }}" class="mt-4 flex flex-wrap items-end gap-3">
                     @csrf
@@ -45,7 +50,16 @@
                                class="mt-1 w-full rounded-xl border border-slate-300 bg-white px-3 py-2 text-sm text-slate-700 focus:border-brand-500 focus:outline-none focus:ring-2 focus:ring-brand-500/20 @error('name') border-rose-400 @enderror">
                         @error('name')<p class="mt-1.5 text-sm text-rose-600">{{ $message }}</p>@enderror
                     </div>
-                    <button type="submit" class="rounded-xl bg-brand-600 px-4 py-2 text-sm font-semibold text-white shadow-sm shadow-brand-600/20 hover:bg-brand-700">Salvar nome</button>
+                    <div>
+                        <label for="status" class="block text-xs font-medium text-slate-500">Situação</label>
+                        <select name="status" id="status" class="mt-1 w-44 max-w-full rounded-xl border border-slate-300 bg-white px-3 py-2 text-sm text-slate-700 focus:border-brand-500 focus:outline-none focus:ring-2 focus:ring-brand-500/20 @error('status') border-rose-400 @enderror">
+                            @foreach (\App\Enums\RegistrationStatus::options() as $value => $label)
+                                <option value="{{ $value }}" @selected($registration->status->value === $value)>{{ $label }}</option>
+                            @endforeach
+                        </select>
+                        @error('status')<p class="mt-1.5 text-sm text-rose-600">{{ $message }}</p>@enderror
+                    </div>
+                    <button type="submit" class="rounded-xl bg-brand-600 px-4 py-2 text-sm font-semibold text-white shadow-sm shadow-brand-600/20 hover:bg-brand-700">Salvar dados</button>
                 </form>
             </section>
 

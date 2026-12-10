@@ -37,6 +37,7 @@
                             <th class="px-5 py-3">Jogador</th>
                             <th class="px-5 py-3">Partida</th>
                             <th class="px-5 py-3">Time</th>
+                            <th class="px-5 py-3">Situação</th>
                             <th class="px-5 py-3">Invoice</th>
                             <th class="px-5 py-3">Inscrição</th>
                             <th class="px-5 py-3"></th>
@@ -53,6 +54,11 @@
                                 <td class="px-5 py-4">
                                     <span class="inline-flex rounded-full bg-slate-100 px-2.5 py-0.5 text-xs font-medium text-slate-700">
                                         {{ $registration->team->label($registration->match) }}
+                                    </span>
+                                </td>
+                                <td class="px-5 py-4">
+                                    <span class="inline-flex rounded-full px-2.5 py-0.5 text-xs font-semibold ring-1 {{ $registration->status->badgeClasses() }}">
+                                        {{ $registration->status->label() }}
                                     </span>
                                 </td>
                                 <td class="px-5 py-4">

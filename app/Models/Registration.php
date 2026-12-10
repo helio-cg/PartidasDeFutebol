@@ -2,6 +2,7 @@
 
 namespace App\Models;
 
+use App\Enums\RegistrationStatus;
 use App\Enums\Team;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
@@ -16,12 +17,18 @@ class Registration extends Model
         'match_id',
         'player_id',
         'team',
+        'status',
+    ];
+
+    protected $attributes = [
+        'status' => 'active',
     ];
 
     protected function casts(): array
     {
         return [
             'team' => Team::class,
+            'status' => RegistrationStatus::class,
         ];
     }
 

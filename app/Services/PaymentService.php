@@ -3,6 +3,7 @@
 namespace App\Services;
 
 use App\Enums\InvoiceStatus;
+use App\Enums\RegistrationStatus;
 use App\Exceptions\PaymentException;
 use App\Models\FootballMatch;
 use App\Models\Invoice;
@@ -49,7 +50,7 @@ class PaymentService
      */
     public function dataFor(Invoice $invoice, FootballMatch $match): array
     {
-        $invoice->loadMissing('player');
+        $invoice->loadMissing(['player', 'registration']);
 
         if ($invoice->status === InvoiceStatus::Paid) {
             return [
@@ -58,6 +59,10 @@ class PaymentService
                 'player' => $invoice->player->name,
                 'amount' => $this->formattedAmount($invoice),
             ];
+        }
+
+        if ($invoice->registration?->status === RegistrationStatus::Withdrawn) {
+            throw new PaymentException('O jogador foi marcado como desistente. Fale com a organização.');
         }
 
         if ($invoice->status !== InvoiceStatus::Pending) {

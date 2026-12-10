@@ -3,6 +3,7 @@
 namespace Tests\Feature;
 
 use App\Enums\InvoiceStatus;
+use App\Enums\RegistrationStatus;
 use App\Enums\Team;
 use App\Models\FootballMatch;
 use App\Models\Invoice;
@@ -142,6 +143,46 @@ class AdminTest extends TestCase
         $this->assertSame('Marina Souza', $registration->player->fresh()->name);
     }
 
+    public function test_admin_can_mark_a_player_as_withdrawn_and_reactivate(): void
+    {
+        $this->actingAs(User::factory()->create());
+        $match = FootballMatch::factory()->create();
+        $registration = app(MatchRegistrationService::class)->register($match, [
+            'name' => 'Jogador Desistente',
+            'team' => Team::Home,
+        ]);
+
+        $this->assertSame(RegistrationStatus::Active, $registration->status);
+
+        $this->patch(route('admin.registrations.update', $registration), [
+            'status' => RegistrationStatus::Withdrawn->value,
+        ])->assertRedirect();
+
+        $this->assertSame(RegistrationStatus::Withdrawn, $registration->fresh()->status);
+
+        $this->patch(route('admin.registrations.update', $registration), [
+            'status' => RegistrationStatus::Active->value,
+        ])->assertRedirect();
+
+        $this->assertSame(RegistrationStatus::Active, $registration->fresh()->status);
+    }
+
+    public function test_admin_cannot_set_an_unknown_player_status(): void
+    {
+        $this->actingAs(User::factory()->create());
+        $match = FootballMatch::factory()->create();
+        $registration = app(MatchRegistrationService::class)->register($match, [
+            'name' => 'Jogador Status Inválido',
+            'team' => Team::Home,
+        ]);
+
+        $this->patch(route('admin.registrations.update', $registration), [
+            'status' => 'desistiu',
+        ])->assertSessionHasErrors('status');
+
+        $this->assertSame(RegistrationStatus::Active, $registration->fresh()->status);
+    }
+
     public function test_admin_can_update_invoice_status(): void
     {
         $this->actingAs(User::factory()->create());
@@ -158,6 +199,42 @@ class AdminTest extends TestCase
         ])->assertRedirect();
 
         $this->assertSame(InvoiceStatus::Paid, $invoice->fresh()->status);
+    }
+
+    public function test_admin_can_refund_an_invoice(): void
+    {
+        $this->actingAs(User::factory()->create());
+        $match = FootballMatch::factory()->create();
+        $registration = app(MatchRegistrationService::class)->register($match, [
+            'name' => 'Jogador Reembolsado',
+            'team' => Team::Home,
+        ]);
+
+        $invoice = Invoice::where('registration_id', $registration->id)->firstOrFail();
+        $invoice->update(['status' => InvoiceStatus::Paid]);
+
+        $this->patch(route('admin.invoices.update', $invoice), [
+            'status' => InvoiceStatus::Refunded->value,
+        ])->assertRedirect();
+
+        $this->assertSame(InvoiceStatus::Refunded, $invoice->fresh()->status);
+    }
+
+    public function test_admin_registration_page_shows_status_and_refund_option(): void
+    {
+        $this->actingAs(User::factory()->create());
+        $match = FootballMatch::factory()->create();
+        $registration = app(MatchRegistrationService::class)->register($match, [
+            'name' => 'Jogador Página',
+            'team' => Team::Home,
+        ]);
+
+        $registration->update(['status' => RegistrationStatus::Withdrawn]);
+
+        $this->get(route('admin.registrations.show', $registration))
+            ->assertOk()
+            ->assertSee('Desistente')
+            ->assertSee('Reembolsada');
     }
 
     public function test_admin_can_view_registrations_of_a_match(): void

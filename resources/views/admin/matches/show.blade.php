@@ -104,9 +104,14 @@
                             <li class="px-5 py-4">
                                 <div class="flex flex-wrap items-start justify-between gap-3">
                                     <div>
-                                        <a href="{{ route('admin.registrations.show', $registration) }}" class="font-medium text-slate-900 hover:text-brand-700">
-                                            {{ $registration->player->name }}
-                                        </a>
+                                        <div class="flex flex-wrap items-center gap-2">
+                                            <a href="{{ route('admin.registrations.show', $registration) }}" class="font-medium text-slate-900 hover:text-brand-700">
+                                                {{ $registration->player->name }}
+                                            </a>
+                                            <span class="inline-flex rounded-full px-2 py-0.5 text-[11px] font-semibold ring-1 {{ $registration->status->badgeClasses() }}">
+                                                {{ $registration->status->label() }}
+                                            </span>
+                                        </div>
                                         <p class="mt-0.5 text-xs text-slate-400">
                                             Inscrito em {{ $registration->created_at->translatedFormat('d/m/Y H:i') }}
                                             @if ($registration->invoice)
@@ -121,15 +126,21 @@
                                     @endif
                                 </div>
 
-                                <form method="POST" action="{{ route('admin.registrations.update', $registration) }}" class="mt-3 flex items-center gap-2">
+                                <form method="POST" action="{{ route('admin.registrations.update', $registration) }}" class="mt-3 flex flex-wrap items-center gap-2">
                                     @csrf
                                     @method('PATCH')
-                                    <label class="text-xs text-slate-500" for="team-{{ $registration->id }}">Alterar time:</label>
+                                    <label class="text-xs text-slate-500" for="team-{{ $registration->id }}">Time:</label>
                                     <select name="team" id="team-{{ $registration->id }}" class="rounded-lg border border-slate-300 px-2.5 py-1.5 text-xs font-medium text-slate-700 focus:border-brand-500 focus:outline-none focus:ring-2 focus:ring-brand-500/20">
                                         <option value="home" @selected($registration->team === \App\Enums\Team::Home)>{{ $match->home_team }}</option>
                                         <option value="away" @selected($registration->team === \App\Enums\Team::Away)>{{ $match->away_team }}</option>
                                     </select>
-                                    <button type="submit" class="rounded-lg border border-slate-200 px-2.5 py-1.5 text-xs font-medium text-slate-600 hover:bg-slate-50">Mover</button>
+                                    <label class="text-xs text-slate-500" for="status-{{ $registration->id }}">Situação:</label>
+                                    <select name="status" id="status-{{ $registration->id }}" class="rounded-lg border border-slate-300 px-2.5 py-1.5 text-xs font-medium text-slate-700 focus:border-brand-500 focus:outline-none focus:ring-2 focus:ring-brand-500/20">
+                                        @foreach (\App\Enums\RegistrationStatus::options() as $value => $label)
+                                            <option value="{{ $value }}" @selected($registration->status->value === $value)>{{ $label }}</option>
+                                        @endforeach
+                                    </select>
+                                    <button type="submit" class="rounded-lg border border-slate-200 px-2.5 py-1.5 text-xs font-medium text-slate-600 hover:bg-slate-50">Salvar</button>
                                 </form>
                             </li>
                         @endforeach

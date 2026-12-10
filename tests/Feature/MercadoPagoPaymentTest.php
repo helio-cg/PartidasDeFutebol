@@ -3,6 +3,7 @@
 namespace Tests\Feature;
 
 use App\Enums\InvoiceStatus;
+use App\Enums\RegistrationStatus;
 use App\Enums\Team;
 use App\Models\FootballMatch;
 use App\Models\Invoice;
@@ -68,6 +69,21 @@ class MercadoPagoPaymentTest extends TestCase
         $invoice->refresh();
         $this->assertSame('manual', $invoice->payment_provider);
         $this->assertSame($response->json('copy_paste'), $invoice->pix_copy_paste);
+    }
+
+    public function test_public_pix_endpoint_rejects_withdrawn_player(): void
+    {
+        config(['pix.key' => 'pix@partidas.test']);
+
+        $invoice = $this->makeInvoice('Jogador Desistente', 25);
+        $invoice->registration->update(['status' => RegistrationStatus::Withdrawn]);
+
+        $this->postJson(route('public.invoices.pix', [$invoice->match->public_id, $invoice->id]))
+            ->assertStatus(422)
+            ->assertJson([
+                'ok' => false,
+                'message' => 'O jogador foi marcado como desistente. Fale com a organização.',
+            ]);
     }
 
     public function test_public_pix_endpoint_creates_mercado_pago_payment(): void

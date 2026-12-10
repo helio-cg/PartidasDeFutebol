@@ -3,6 +3,7 @@
 namespace Tests\Feature;
 
 use App\Enums\InvoiceStatus;
+use App\Enums\RegistrationStatus;
 use App\Enums\Team;
 use App\Models\FootballMatch;
 use App\Models\Invoice;
@@ -185,6 +186,45 @@ class PublicRegistrationTest extends TestCase
             ->assertSee('data-pix-url', false);
 
         $this->assertNotNull(Invoice::where('registration_id', $pending->id)->first());
+    }
+
+    public function test_public_page_marks_withdrawn_player_as_desistente(): void
+    {
+        config(['pix.key' => 'pix@partidas.test']);
+
+        $match = FootballMatch::factory()->create();
+        $registration = app(MatchRegistrationService::class)->register($match, [
+            'name' => 'Jogador Desistente',
+            'team' => Team::Home,
+        ]);
+
+        $registration->update(['status' => RegistrationStatus::Withdrawn]);
+
+        $this->get(route('public.matches.show', $match->public_id))
+            ->assertOk()
+            ->assertSee('Jogador Desistente')
+            ->assertSee('Desistente')
+            ->assertDontSee('Fazer PIX');
+    }
+
+    public function test_public_page_shows_refunded_invoice_status(): void
+    {
+        config(['pix.key' => 'pix@partidas.test']);
+
+        $match = FootballMatch::factory()->create();
+        $registration = app(MatchRegistrationService::class)->register($match, [
+            'name' => 'Jogador Reembolsado',
+            'team' => Team::Home,
+        ]);
+
+        Invoice::where('registration_id', $registration->id)
+            ->firstOrFail()
+            ->update(['status' => InvoiceStatus::Refunded]);
+
+        $this->get(route('public.matches.show', $match->public_id))
+            ->assertOk()
+            ->assertSee('Reembolsado')
+            ->assertDontSee('Fazer PIX');
     }
 
     public function test_pending_invoice_without_pix_key_shows_pending_label(): void
