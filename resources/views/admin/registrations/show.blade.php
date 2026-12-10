@@ -33,6 +33,23 @@
             </section>
 
             <section class="rounded-2xl bg-white p-6 shadow-sm">
+                <h2 class="font-semibold text-slate-900">Nome do jogador</h2>
+                <p class="mt-1 text-sm text-slate-500">Corrija o nome informado na inscrição, se necessário.</p>
+
+                <form method="POST" action="{{ route('admin.registrations.update', $registration) }}" class="mt-4 flex flex-wrap items-end gap-3">
+                    @csrf
+                    @method('PATCH')
+                    <div class="min-w-0 flex-1">
+                        <label for="name" class="block text-xs font-medium text-slate-500">Nome</label>
+                        <input type="text" name="name" id="name" value="{{ old('name', $registration->player->name) }}" maxlength="120" required
+                               class="mt-1 w-full rounded-xl border border-slate-300 bg-white px-3 py-2 text-sm text-slate-700 focus:border-brand-500 focus:outline-none focus:ring-2 focus:ring-brand-500/20 @error('name') border-rose-400 @enderror">
+                        @error('name')<p class="mt-1.5 text-sm text-rose-600">{{ $message }}</p>@enderror
+                    </div>
+                    <button type="submit" class="rounded-xl bg-brand-600 px-4 py-2 text-sm font-semibold text-white shadow-sm shadow-brand-600/20 hover:bg-brand-700">Salvar nome</button>
+                </form>
+            </section>
+
+            <section class="rounded-2xl bg-white p-6 shadow-sm">
                 <h2 class="font-semibold text-slate-900">Time do jogador</h2>
                 <p class="mt-1 text-sm text-slate-500">A troca de time não altera a invoice já gerada.</p>
 

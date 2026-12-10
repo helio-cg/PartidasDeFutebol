@@ -3,7 +3,7 @@
 namespace App\Http\Controllers\Admin;
 
 use App\Http\Controllers\Controller;
-use App\Http\Requests\RegistrationTeamRequest;
+use App\Http\Requests\RegistrationUpdateRequest;
 use App\Models\FootballMatch;
 use App\Models\Registration;
 use Illuminate\Http\RedirectResponse;
@@ -35,10 +35,18 @@ class RegistrationController extends Controller
         return view('admin.registrations.show', compact('registration'));
     }
 
-    public function update(RegistrationTeamRequest $request, Registration $registration): RedirectResponse
+    public function update(RegistrationUpdateRequest $request, Registration $registration): RedirectResponse
     {
-        $registration->update(['team' => $request->validated('team')]);
+        $data = $request->validated();
 
-        return back()->with('status', 'Time do jogador atualizado.');
+        if (array_key_exists('name', $data)) {
+            $registration->player->update(['name' => $data['name']]);
+        }
+
+        if (array_key_exists('team', $data)) {
+            $registration->update(['team' => $data['team']]);
+        }
+
+        return back()->with('status', 'Dados do jogador atualizados.');
     }
 }

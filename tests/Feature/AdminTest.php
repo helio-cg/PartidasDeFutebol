@@ -109,6 +109,39 @@ class AdminTest extends TestCase
         $this->assertSame($invoiceBefore->status, $invoiceAfter->status);
     }
 
+    public function test_admin_can_update_player_name(): void
+    {
+        $this->actingAs(User::factory()->create());
+        $match = FootballMatch::factory()->create();
+        $registration = app(MatchRegistrationService::class)->register($match, [
+            'name' => 'Carlos Nome Errado',
+            'team' => Team::Home,
+        ]);
+
+        $this->patch(route('admin.registrations.update', $registration), [
+            'name' => 'Carlos Nome Correto',
+        ])->assertRedirect();
+
+        $this->assertSame('Carlos Nome Correto', $registration->player->fresh()->name);
+        $this->assertSame(Team::Home, $registration->fresh()->team);
+    }
+
+    public function test_admin_cannot_update_player_name_to_an_empty_value(): void
+    {
+        $this->actingAs(User::factory()->create());
+        $match = FootballMatch::factory()->create();
+        $registration = app(MatchRegistrationService::class)->register($match, [
+            'name' => 'Marina Souza',
+            'team' => Team::Away,
+        ]);
+
+        $this->patch(route('admin.registrations.update', $registration), [
+            'name' => '',
+        ])->assertSessionHasErrors('name');
+
+        $this->assertSame('Marina Souza', $registration->player->fresh()->name);
+    }
+
     public function test_admin_can_update_invoice_status(): void
     {
         $this->actingAs(User::factory()->create());
